@@ -1,0 +1,61 @@
+# Lakebase Configuration
+# Data API endpoint for Lakebase Autoscaling
+
+lakebase:
+  # Data API endpoint
+  api_endpoint: "https://ep-red-glitter-d17oicjj.database.us-west-2.cloud.databricks.com/api/2.0/workspace/1444828305810485/rest/databricks_postgres"
+
+  # Connection settings
+  connection:
+    timeout: 30
+    pool_size: 10
+    max_overflow: 5
+
+  # Schemas
+  schemas:
+    trading:
+      tables:
+        - trades
+        - positions
+        - risk_limits
+    pricing:
+      tables:
+        - curves
+        - vol_surfaces
+    workflows:
+      tables:
+        - approval_requests
+    app_read:
+      tables:
+        - desk_risk_summary
+        - var_summary
+
+  # Lakehouse Sync targets
+  sync_targets:
+    - source_schema: trading
+      source_table: trades
+      target_catalog: risk_demo
+      target_schema: bronze
+      target_table: trades
+      mode: CDC
+
+    - source_schema: trading
+      source_table: positions
+      target_catalog: risk_demo
+      target_schema: bronze
+      target_table: positions
+      mode: CDC
+
+    - source_schema: pricing
+      source_table: curves
+      target_catalog: risk_demo
+      target_schema: bronze
+      target_table: curves
+      mode: CDC
+
+    - source_schema: trading
+      source_table: risk_limits
+      target_catalog: risk_demo
+      target_schema: bronze
+      target_table: risk_limits
+      mode: CDC

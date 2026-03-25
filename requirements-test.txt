@@ -1,0 +1,37 @@
+# Testing Dependencies for Risk Portal Backend
+
+# Core testing framework
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+pytest-xdist==3.5.0  # Parallel test execution
+
+# FastAPI testing
+httpx==0.25.2  # Async HTTP client for FastAPI
+starlette==0.27.0
+
+# Database testing
+pytest-postgresql==5.0.0
+fakeredis==2.20.1
+
+# Mocking and fixtures
+faker==22.0.0
+factory-boy==3.3.0
+freezegun==1.4.0  # Time mocking
+
+# Code quality
+black==23.12.1
+flake8==7.0.0
+mypy==1.7.1
+isort==5.13.2
+pylint==3.0.3
+
+# Coverage reporting
+coverage[toml]==7.4.0
+
+# Performance testing
+locust==2.20.0
+
+# Load testing
+pytest-benchmark==4.0.0
