@@ -1,0 +1,30 @@
+app:
+  name: risk-portal
+  description: "Risk System Demo - Databricks HTAP & Lakehouse Migration Pitch"
+
+  # App configuration - React + FastAPI
+  command:
+    - /bin/bash
+    - -c
+    - |
+      cd frontend && npm run build && \
+      cd .. && uvicorn backend.main:app --host 0.0.0.0 --port 8080
+
+  env:
+    - name: ENVIRONMENT
+      value: "production"
+    - name: CORS_ORIGINS
+      value: "*"
+
+  resources:
+    cpu: "2"
+    memory: "4Gi"
+
+  # Secrets integration (Lakebase connection)
+  secrets:
+    - key: lakebase_jdbc_url
+      secret_name: lakebase_jdbc_url
+      secret_scope: demo
+    - key: lakebase_pat
+      secret_name: lakebase_pat
+      secret_scope: demo

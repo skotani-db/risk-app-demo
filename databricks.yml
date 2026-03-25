@@ -1,0 +1,70 @@
+# Databricks Asset Bundle Configuration
+bundle:
+  name: risk-app-demo
+
+workspace:
+  host: https://e2-demo-field-eng.cloud.databricks.com
+  profile: e2-demo-west
+
+artifacts:
+  risk_portal_app:
+    type: whl
+    path: .
+
+resources:
+  apps:
+    risk_portal:
+      name: risk-portal
+      description: "Risk System Demo - Databricks HTAP & Lakehouse Migration Pitch"
+      resources:
+        - name: risk-portal-app
+          app:
+            name: risk-portal
+            source_code_path: ${workspace.root_path}/risk-app-demo
+            config:
+              command: ["sh", "-c", "cd frontend && npm install && npm run build && cd .. && pip install -r requirements.txt && uvicorn backend.main:app --host 0.0.0.0 --port 8080"]
+            env:
+              - name: DATABRICKS_HOST
+                value: https://e2-demo-field-eng.cloud.databricks.com
+              - name: DATABRICKS_TOKEN
+                value: ${workspace.current_user.api_token}
+
+  pipelines:
+    risk_pipeline:
+      name: risk-demo-pipeline
+      target: risk_demo
+      libraries:
+        - notebook:
+            path: ${workspace.root_path}/risk-app-demo/pipelines/risk_pipeline.py
+      clusters:
+        - label: default
+          num_workers: 2
+          node_type_id: i3.xlarge
+      development: true
+      continuous: false
+
+  jobs:
+    demo_simulator:
+      name: risk-demo-simulator
+      tasks:
+        - task_key: run_simulator
+          python_script_task:
+            script_path: ${workspace.root_path}/risk-app-demo/simulator/demo_simulator.py
+          new_cluster:
+            num_workers: 0
+            spark_version: 14.3.x-scala2.12
+            node_type_id: i3.xlarge
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      root_path: /Users/${workspace.current_user.userName}/risk-app-demo
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Shared/risk-app-demo
+    run_as:
+      service_principal_name: risk-portal-sp
